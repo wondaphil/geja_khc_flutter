@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
 import '../features/auth/presentation/login_page.dart';
 import 'home_page.dart';
 import 'splash.dart';
@@ -35,6 +34,12 @@ class GejaApp extends StatelessWidget {
   const GejaApp({super.key});
 
   static const double fontScaleFactor = 1.25;
+	
+	Future<bool> _isLoggedIn() async {
+		const storage = FlutterSecureStorage();
+		final token = await storage.read(key: 'jwt_token');
+		return token != null && token.isNotEmpty;
+	}
 
   // ===== Text Theme =====
   TextTheme _getScaledTextTheme() {
@@ -88,9 +93,24 @@ class GejaApp extends StatelessWidget {
 
     // ===== ROUTES =====
     final router = GoRouter(
-      navigatorKey: navigatorKey,
-	  initialLocation: '/splash',
-      routes: [
+      initialLocation: '/splash',
+      redirect: (context, state) async {
+				final loggedIn = await _isLoggedIn();
+				final goingToLogin = state.matchedLocation == '/login';
+				final goingToSplash = state.matchedLocation == '/splash';
+
+				// Always allow splash
+				if (goingToSplash) return null;
+
+				// Not logged in → login
+				if (!loggedIn && !goingToLogin) return '/login';
+
+				// Logged in → prevent login page
+				if (loggedIn && goingToLogin) return '/';
+
+				return null;
+			},
+			routes: [
         GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
         GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
         GoRoute(path: '/', builder: (context, state) => const HomePage()),
@@ -169,18 +189,18 @@ class GejaApp extends StatelessWidget {
 
         // ----- Reports -----
         GoRoute(
-		  path: '/reports', 
-		  builder: (context, state) => 
-			const ReportsPage(), routes: [
-			  GoRoute(
-			    path: 'by-midib', 
-				builder: (context, state) => const MembersCountByMidibPage()
-			  ),
-			  GoRoute(
-			    path: 'by-parameters', 
-				builder: (context, state) => const MemberCountByParametersPage()
-			  ),
-		]),
+					path: '/reports', 
+					builder: (context, state) => 
+					const ReportsPage(), routes: [
+						GoRoute(
+							path: 'by-midib', 
+						builder: (context, state) => const MembersCountByMidibPage()
+						),
+						GoRoute(
+							path: 'by-parameters', 
+						builder: (context, state) => const MemberCountByParametersPage()
+						),
+				]),
 
         // ----- Charts -----
         GoRoute(path: '/charts', builder: (context, state) => const ChartsPage()),
@@ -196,6 +216,8 @@ class GejaApp extends StatelessWidget {
       title: 'Geja KHC',
       debugShowCheckedModeBanner: false,
       theme: theme,
+			darkTheme: ThemeData.dark(),
+			themeMode: ThemeMode.system,
       routerConfig: router,
     );
   }

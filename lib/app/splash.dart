@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../features/auth/data/token_storage.dart';
 
 class SplashPage extends StatefulWidget {
@@ -52,22 +53,30 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
 
     _playSequence();
   }
+	
+	Future<bool> _hasValidToken() async {
+		final storage = FlutterSecureStorage();
+		final token = await storage.read(key: 'jwt_token');
+		return token != null && token.isNotEmpty;
+	}
 
   Future<void> _playSequence() async {
     await _ctrl.forward();
     await Future.delayed(const Duration(milliseconds: 700));
 
+		// Decide destination
+		final loggedIn = await _hasValidToken();
+		
     // Start fade-out before navigating
     await _fadeOutCtrl.forward();
 
-    final token = await TokenStorage.get();
     if (!mounted) return;
 
-    if (token == null || token.isEmpty) {
-      context.go('/login');
-    } else {
-      context.go('/');
-    }
+		if (loggedIn) {
+			context.go('/');
+		} else {
+			context.go('/login');
+		}
   }
 
   @override

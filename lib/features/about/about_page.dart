@@ -1,8 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
+
   static const brandCyan = Color(0xFF00ADEF);
+
+  Future<void> _launchEmail(BuildContext context) async {
+		final Uri emailUri = Uri(
+			scheme: 'mailto',
+			path: 'wondaphil@gmail.com',
+			query: Uri.encodeFull('subject=Geja KHC App Feedback'),
+		);
+
+		try {
+			await launchUrl(
+				emailUri,
+				mode: LaunchMode.externalApplication,
+			);
+		} catch (_) {
+			ScaffoldMessenger.of(context).showSnackBar(
+				const SnackBar(
+					content: Text('የኢሜይል መተግበሪያ መክፈት አልተቻለም'),
+				),
+			);
+		}
+	}
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +51,10 @@ class AboutPage extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Geja Kale Hiwot Church',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-				color: brandCyan, 
-			  ),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(color: brandCyan),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -39,19 +63,38 @@ class AboutPage extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
+            const Divider(height: 40),
+            const Text(
+              'Developed by',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+
+            InkWell(
+              onTap: () => _launchEmail(context),
+              child: const Text(
+                'wondaphil@gmail.com',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: Colors.teal,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+
             const SizedBox(height: 24),
             Card(
               margin: const EdgeInsets.symmetric(horizontal: 8),
-              child: ListTile(
-                leading: const Icon(Icons.info_outline),
-                title: const Text('Version'),
+              child: const ListTile(
+                leading: Icon(Icons.info_outline),
+                title: Text('Version'),
                 subtitle: Column(
-				  crossAxisAlignment: CrossAxisAlignment.start,
-				  children: [
-					const Text('1.0.0'),
-					Text('© 2025'), // Copyright symbol
-				  ],
-				),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('1.0.0'),
+                    Text('© 2025 Geja KHC'),
+                  ],
+                ),
               ),
             ),
           ],
