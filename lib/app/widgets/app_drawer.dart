@@ -66,7 +66,7 @@ class AppDrawer extends StatelessWidget {
 		    ListTile(
 				leading: const Icon(Icons.assignment, color: brandCyan), 
 				title: const Text('ሪፖርት'), 
-				onTap: () => context.push('/reports/by-midib')
+				onTap: () => context.push('/reports')
 			),
             ListTile(
 				leading: const Icon(Icons.show_chart, color: brandCyan), 

@@ -4,6 +4,7 @@ import '../../../app/widgets/app_drawer.dart';
 import '../data/midib.dart';
 import '../data/midib_api.dart';
 import '../../../../app/widgets/error_view.dart';
+import '../../../app/widgets/api_error_view.dart';
 
 class MidibListPage extends StatefulWidget {
   const MidibListPage({super.key});
@@ -79,10 +80,9 @@ class _MidibListPageState extends State<MidibListPage> {
           }
 
           if (snap.hasError) {
-            return ErrorView(
-              message:
-                  '⚠️ ከሰርቭሩ ጋር መገናኘትና መረጃ ማምጣት አልተቻለም።\nእባክዎ ኢንተርኔት ግንኙነትዎን ያረጋግጡ ወይም በኋላ ይሞክሩ።',
-              onRetry: _refresh,
+            return ApiErrorView(
+								error: snap.error!,
+								onRetry: _refresh,
             );
           }
 

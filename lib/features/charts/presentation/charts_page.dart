@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../data/charts_api.dart';
 import '../../../app/widgets/app_drawer.dart';
+import '../../../app/widgets/api_error_view.dart';
 
 class ChartsPage extends StatefulWidget {
   const ChartsPage({super.key});
@@ -30,6 +31,42 @@ class _ChartsPageState extends State<ChartsPage> {
       _future = _api.getData(_kind);
     });
   }
+	
+	// Pretty header mapping for common columns
+  static const _pretty = <String, String>{
+    'midibName': 'ምድብ',
+    'total': 'ጠቅላላ',
+    'male': 'ወንድ',
+    'female': 'ሴት',
+		'unknown': 'ያልታወቀ',
+		'lideta': 'ልደታ',
+		'addisKetema': 'አዲስ ከተማ',
+		'kolfeKeraniyo': 'ኮልፌ ቀራንዮ',
+		'arada': 'አራዳ',
+		'gulele': 'ጉለሌ',
+		'kirkos': 'ቂርቆስ',
+		'yeka': 'የካ',
+		'bole': 'ቦሌ',
+		'nifasSilkLafto': 'ንፋስ ስልክ ላፍቶ',
+		'akakiKality': 'አቃቂ ቃሊቲ',
+		'lemiKura': 'ለሚ ኩራ',
+		'twelveIncomplete': '12 ያላጠናቀቁ',
+		'twelveComplete': '12 ያጠናቀቁ',
+		'certificate': 'ሠርተፊኬት',
+		'diploma': 'ዲፕሎማ',
+		'firstDegree': 'የመጀመሪያ ዲግሪ',
+		'secondDegree': '2ኛ ዲግሪ',
+		'thirdDegree': '3ኛ ዲግሪ',
+		'professor': 'ፕሮፌሰር',
+		'fromSundaySchool': 'ከልጅነት ያደጉ',
+		'baptism': 'ደህንነት ተምረው የተጠመቁ',
+		'transfer': 'በዝውውር የመጡ',
+		'single': 'ያላገባ/ች',
+		'married': 'ያገባ/ች',
+		'divorced': 'የተፋታ/ች',
+		'widowed': 'በሞት የተለየ/ች',
+    // You can extend with: 'english': 'amharic', etc. based on the endpoint payloads
+  };
 
   String _label(ChartKind k) {
     switch (k) {
@@ -81,7 +118,7 @@ class _ChartsPageState extends State<ChartsPage> {
                 final k = ChartKind.values[i];
                 return ChoiceChip(
                   label: Text(_label(k)),
-                  selected: _kind == k,
+									selected: _kind == k,
                   onSelected: (_) => _selectKind(k),
                 );
               },
@@ -113,7 +150,7 @@ class _ChartsPageState extends State<ChartsPage> {
                 // normalize to entries
                 final entries = data
                     .map((e) => _ChartEntry(
-                          label: e['label'].toString(),
+                          label: _pretty[e['label'].toString()] ?? e['label'].toString(),
                           value: (e['count'] as num).toDouble(),
                         ))
                     .toList();
@@ -237,7 +274,7 @@ class _BarChartView extends StatelessWidget {
     final maxVal = entries.fold<double>(0, (p, e) => e.value > p ? e.value : p);
     final maxY = (maxVal * 1.18).clamp(1.0, double.infinity);
     final count = entries.length;
-    final needsScroll = count > 12;
+    final needsScroll = count > 7;
     final textStyle = Theme.of(context).textTheme.bodySmall;
 
     // Soft, muted spectrum — not neon
@@ -308,25 +345,41 @@ class _BarChartView extends StatelessWidget {
             topTitles:
                 const AxisTitles(sideTitles: SideTitles(showTitles: false)),
             bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                getTitlesWidget: (val, meta) {
-                  final i = val.toInt();
-                  if (i < 0 || i >= entries.length) return const SizedBox.shrink();
-                  final label = entries[i].label;
-                  final short =
-                      label.length > 10 ? '${label.substring(0, 10)}…' : label;
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Transform.rotate(
-                      angle: -1.57, // 90° vertical
-                      alignment: Alignment.center,
-                      child: Text(short, style: textStyle),
-                    ),
-                  );
-                },
-              ),
-            ),
+							sideTitles: SideTitles(
+								showTitles: true,
+								reservedSize: 130,
+								getTitlesWidget: (val, meta) {
+									final i = val.toInt();
+
+									if (i < 0 || i >= entries.length) {
+										return const SizedBox.shrink();
+									}
+
+									final label = entries[i].label;
+
+									return SideTitleWidget(
+										axisSide: meta.axisSide,
+										space: 8,
+										child: RotatedBox(
+											quarterTurns: 3,
+											child: SizedBox(
+												width: 110,
+												child: Text(
+													label,
+													style: const TextStyle(
+														fontSize: 13,
+														fontWeight: FontWeight.w500,
+													),
+													maxLines: 1,
+													overflow: TextOverflow.ellipsis,
+													textAlign: TextAlign.right,
+												),
+											),
+										),
+									);
+								},
+							),
+						),
           ),
           borderData: FlBorderData(show: false),
           barTouchData: BarTouchData(
@@ -372,7 +425,7 @@ class _BarChartView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
         child: SizedBox(
-          height: 320,
+          height: 430,
           child: LayoutBuilder(
             builder: (context, constraints) {
               if (needsScroll) {

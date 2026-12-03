@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/api_client.dart';
 import '../../../core/endpoints.dart';
 import '../../../app/widgets/error_view.dart';
+import '../../../app/widgets/api_error_view.dart';
 
 class MemberPhotoEntryPage extends StatefulWidget {
   final String memberId;
@@ -183,10 +184,9 @@ class _MemberPhotoEntryPageState extends State<MemberPhotoEntryPage> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (snap.hasError) {
-                return ErrorView(
-                  message:
-                      '⚠️ ፎቶ መጫን አልተሳካም።\nእባክዎ ኢንተርኔት ግንኙነትዎን ያረጋግጡ ወይም በኋላ ይሞክሩ።',
-                  onRetry: () => setState(() => _initFuture = _loadPhoto()),
+                return ApiErrorView(
+									error: snap.error!,
+									onRetry: () => setState(() => _initFuture = _loadPhoto()),
                 );
               }
 

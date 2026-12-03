@@ -50,14 +50,14 @@ class ReportsApi {
 
   /// Fetch reports grouped by Midib (existing feature)
   Future<List<Map<String, dynamic>>> fetch(ReportKind kind) async {
-    try {
-      final res = await _dio.post(_pathFor(kind));
-      final list = (res.data as List).cast<dynamic>();
-      return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    } on DioException catch (e) {
-      _throw(e);
-    }
-  }
+		final res = await _dio.post(_pathFor(kind));
+
+		final list = (res.data as List).cast<dynamic>();
+
+		return list
+				.map((e) => Map<String, dynamic>.from(e as Map))
+				.toList();
+	}
 
   // =============== NEW REPORTS (By Parameters) ===============
   String _pathForMemberCount(MemberCountKind kind) {
@@ -93,13 +93,13 @@ class ReportsApi {
 
   /// Unified method for “Member Count by Parameter” reports
   Future<List<Map<String, dynamic>>> fetchMemberCount(MemberCountKind kind) async {
-    try {
-      final res = await _dio.post(_pathForMemberCount(kind));
-      final list = (res.data as List).cast<dynamic>();
-      return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    } on DioException catch (e) {
-      _throw(e);
-    }
+    final res = await _dio.post(_pathForMemberCount(kind));
+
+		final list = (res.data as List).cast<dynamic>();
+
+		return list
+				.map((e) => Map<String, dynamic>.from(e as Map))
+				.toList();
   }
 
   // Shortcut wrappers (optional)
@@ -129,10 +129,4 @@ class ReportsApi {
       fetchMemberCount(MemberCountKind.bySubcity);
   Future<List<Map<String, dynamic>>> membersCountByHouseOwnershipType() =>
       fetchMemberCount(MemberCountKind.byHouseOwnershipType);
-
-  // =============== Error Handling ===============
-  Never _throw(DioException e) {
-    final msg = e.response?.data?.toString() ?? e.message ?? 'Unknown error';
-    throw Exception('DioException ${e.response?.statusCode}: $msg');
-  }
 }

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/api_client.dart';
 import '../../../core/endpoints.dart';
 import '../../../app/widgets/error_view.dart';
+import '../../../app/widgets/api_error_view.dart';
 
 class MemberAddressInfoEntryPage extends StatefulWidget {
   final String memberId;
@@ -211,11 +212,9 @@ class _MemberAddressInfoEntryPageState
               return const Center(child: CircularProgressIndicator());
             }
             if (snap.hasError) {
-              return ErrorView(
-                message:
-                    '⚠️ የአድራሻ መረጃ መጫን አልተሳካም።\nእባክዎ ኢንተርኔት ግንኙነትዎን ያረጋግጡ ወይም በኋላ ይሞክሩ።',
-                onRetry: () =>
-                    setState(() => _initFuture = _loadInitialData()),
+              return ApiErrorView(
+								error: snap.error!,
+								onRetry: () => setState(() => _initFuture = _loadInitialData()),
               );
             }
 

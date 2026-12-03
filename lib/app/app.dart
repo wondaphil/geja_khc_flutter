@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../features/auth/presentation/login_page.dart';
 import 'home_page.dart';
 import 'splash.dart';
+import 'dart:convert';
 import '../core/api_client.dart'; 
 import '../features/about/about_page.dart';
 import '../features/midibs/presentation/midib_list_page.dart';
@@ -35,11 +36,54 @@ class GejaApp extends StatelessWidget {
 
   static const double fontScaleFactor = 1.25;
 	
+	
 	Future<bool> _isLoggedIn() async {
-		const storage = FlutterSecureStorage();
+		final storage = FlutterSecureStorage();
 		final token = await storage.read(key: 'jwt_token');
-		return token != null && token.isNotEmpty;
+
+		if (token == null || token.isEmpty) {
+			return false;
+		}
+
+		try {
+			final parts = token.split('.');
+
+			if (parts.length != 3) {
+				throw const FormatException('Invalid JWT');
+			}
+
+			final payload = jsonDecode(
+				utf8.decode(
+					base64Url.decode(
+						base64Url.normalize(parts[1]),
+					),
+				),
+			);
+
+			final exp = payload['exp'];
+
+			if (exp is! int) {
+				throw const FormatException('Missing JWT expiration');
+			}
+
+			final expiration = DateTime.fromMillisecondsSinceEpoch(
+				exp * 1000,
+				isUtc: true,
+			);
+
+			if (DateTime.now().toUtc().isBefore(expiration)) {
+				return true;
+			}
+		} catch (_) {
+			// Invalid JWT.
+		}
+
+		await storage.delete(key: 'jwt_token');
+		await storage.delete(key: 'username');
+
+		return false;
 	}
+
 
   // ===== Text Theme =====
   TextTheme _getScaledTextTheme() {
@@ -61,8 +105,8 @@ class GejaApp extends StatelessWidget {
       labelMedium: baseTheme.labelMedium?.copyWith(fontSize: (baseTheme.labelMedium?.fontSize ?? 12) * fontScaleFactor),
       labelSmall: baseTheme.labelSmall?.copyWith(fontSize: (baseTheme.labelSmall?.fontSize ?? 11) * fontScaleFactor),
     ).apply(
-      fontFamily: 'Ethiopic',
-      fontFamilyFallback: const ['Nyala', 'Noto Sans Ethiopic', 'sans-serif'],
+      fontFamily: 'AbyssinicaSIL',
+      fontFamilyFallback: const ['DroidSansEthiopic', 'Erbrima', 'Noto Sans Ethiopic', 'Nyala', 'sans-serif'],
     );
   }
 
@@ -96,11 +140,14 @@ class GejaApp extends StatelessWidget {
       initialLocation: '/splash',
       redirect: (context, state) async {
 				final loggedIn = await _isLoggedIn();
+
 				final goingToLogin = state.matchedLocation == '/login';
 				final goingToSplash = state.matchedLocation == '/splash';
+				final goingToServerSettings =
+						state.matchedLocation == '/settings/server';
 
-				// Always allow splash
-				if (goingToSplash) return null;
+				// Always allow splash and server address settings.
+				if (goingToSplash || goingToServerSettings) return null;
 
 				// Not logged in → login
 				if (!loggedIn && !goingToLogin) return '/login';

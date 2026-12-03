@@ -1,9 +1,9 @@
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../core/api_client.dart';
-import '../../../core/config.dart';
 import '../../auth/data/token_storage.dart';
 
 class LoginPage extends StatefulWidget {
@@ -30,6 +30,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
+
     setState(() {
       _loading = true;
       _error = null;
@@ -46,21 +47,31 @@ class _LoginPageState extends State<LoginPage> {
       );
 
       final token = res.data['token'] as String?;
-      if (token == null) throw Exception('ያልተጠበቀ የሰርቨር ችግር አጋጥሟል');
+      if (token == null) {
+        throw Exception('ያልተጠበቀ የሰርቨር ችግር አጋጥሟል');
+      }
 
-      // save token
       await TokenStorage.save(token);
 
+      await storage.write(
+        key: 'username',
+        value: res.data['username'],
+      );
+
       if (!mounted) return;
-	  
-	  // Save username to display it in home page
-	  await storage.write(key: 'username', value: res.data['username']);
-	  
       context.go('/');
     } on DioException catch (e) {
-      setState(() => _error = 'የተሳሳተ የተጠቃሚ ስም ወይም የይለፍ ቃል');
+      if (!mounted) return;
+      setState(() {
+        _error = e.response?.statusCode == 401
+            ? 'የተሳሳተ የተጠቃሚ ስም ወይም የይለፍ ቃል'
+            : 'ሰርቨሩን ማግኘት አልተቻለም። የሰርቨር አድራሻውን ያረጋግጡ።';
+      });
     } catch (e) {
-      setState(() => _error = 'የመግባት ሙከራው አልተሳካም: $e');
+      if (!mounted) return;
+      setState(() {
+        _error = 'የመግባት ሙከራው አልተሳካም: $e';
+      });
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -78,7 +89,10 @@ class _LoginPageState extends State<LoginPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Logo
-                Image.asset('assets/images/logo.png', height: 100),
+                Image.asset(
+                  'assets/images/logo.png',
+                  height: 100,
+                ),
                 const SizedBox(height: 24),
 
                 // Title
@@ -101,7 +115,8 @@ class _LoginPageState extends State<LoginPage> {
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.person),
                   ),
-                  validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                  validator: (v) =>
+                      v == null || v.isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 16),
 
@@ -114,15 +129,19 @@ class _LoginPageState extends State<LoginPage> {
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.lock),
                   ),
-                  validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                  validator: (v) =>
+                      v == null || v.isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 20),
 
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(_error!,
-                        style: const TextStyle(color: Colors.red)),
+                    child: Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.red),
+                    ),
                   ),
 
                 // Login button
@@ -131,9 +150,22 @@ class _LoginPageState extends State<LoginPage> {
                   child: ElevatedButton(
                     onPressed: _loading ? null : _login,
                     child: _loading
-                        ? const CircularProgressIndicator(color: Colors.white)
+                        ? const CircularProgressIndicator(
+                            color: Colors.white,
+                          )
                         : const Text('ይግቡ'),
                   ),
+                ),
+
+                const SizedBox(height: 45),
+
+                // Server address settings (available before login)
+                TextButton.icon(
+                  onPressed: _loading
+                      ? null
+                      : () => context.push('/settings/server'),
+                  icon: const Icon(Icons.settings_outlined),
+                  label: const Text('የሰርቨር አድራሻ'),
                 ),
               ],
             ),

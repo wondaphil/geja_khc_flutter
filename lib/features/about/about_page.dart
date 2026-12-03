@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -84,19 +85,28 @@ class AboutPage extends StatelessWidget {
 
             const SizedBox(height: 24),
             Card(
-              margin: const EdgeInsets.symmetric(horizontal: 8),
-              child: const ListTile(
-                leading: Icon(Icons.info_outline),
-                title: Text('Version'),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('1.0.0'),
-                    Text('© 2025 Geja KHC'),
-                  ],
-                ),
-              ),
-            ),
+							margin: const EdgeInsets.symmetric(horizontal: 8),
+							child: ListTile(
+								leading: const Icon(Icons.info_outline),
+								title: const Text('Version'),
+								subtitle: Column(
+									crossAxisAlignment: CrossAxisAlignment.start,
+									children: [
+										FutureBuilder<PackageInfo>(
+											future: PackageInfo.fromPlatform(),
+											builder: (context, snapshot) {
+												return Text(
+													snapshot.hasData
+															? 'Version ${snapshot.data!.version}'
+															: '',
+												);
+											},
+										),
+										const Text('© 2026 Geja KHC'),
+									],
+								),
+							),
+						),
           ],
         ),
       ),

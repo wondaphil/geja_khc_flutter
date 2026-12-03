@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../app/widgets/app_drawer.dart';
 import '../../../app/widgets/error_view.dart';
+import '../../../app/widgets/api_error_view.dart';
 import '../data/reports_api.dart';
 
 class MemberCountByParametersPage extends StatefulWidget {
@@ -149,10 +150,9 @@ class _MemberCountByParametersPageState
 
                 // ✅ Handle network or backend errors gracefully
                 if (snap.hasError) {
-                  return ErrorView(
-                    message:
-                        '⚠️ መረጃ መጫን አልተሳካም።\nእባክዎ ኢንተርኔት ግንኙነትዎን ያረጋግጡ ወይም በኋላ ይሞክሩ።',
-                    onRetry: () => setState(() => _future = _fetch()),
+                  return ApiErrorView(
+										error: snap.error!,
+										onRetry: () => setState(() => _future = _fetch()),
                   );
                 }
 

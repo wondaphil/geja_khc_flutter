@@ -7,6 +7,7 @@ import '../data/members_api.dart';
 import '../data/member.dart';
 import '../../../core/api_client.dart';
 import '../../../core/endpoints.dart';
+import '../../../core/api_error_message.dart';
 
 class MemberDetailPage extends StatefulWidget {
   final String id;
@@ -134,7 +135,7 @@ class _MemberDetailPageState extends State<MemberDetailPage> {
       future: _future,
       builder: (context, snap) {
         final loading = snap.connectionState != ConnectionState.done;
-        final error = snap.hasError ? snap.error.toString() : null;
+        final error = snap.hasError ? ApiErrorMessage.from(snap.error!) : null;
         final member = snap.data;
 
         return Scaffold(

@@ -6,6 +6,7 @@ import '../data/members_api.dart';
 import '../../../app/widgets/error_view.dart';
 import '../../../core/api_client.dart';
 import '../../../core/endpoints.dart';
+import '../../../app/widgets/api_error_view.dart';
 import 'package:dio/dio.dart';
 
 class MemberBasicInfoEntryPage extends StatefulWidget {
@@ -185,10 +186,9 @@ class _MemberBasicInfoEntryPageState extends State<MemberBasicInfoEntryPage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snap.hasError) {
-              return ErrorView(
-                message:
-                    '⚠️ የአባል መረጃ መጫን አልተሳካም።\nእባክዎ ኢንተርኔት ግንኙነትዎን ያረጋግጡ ወይም በኋላ ይሞክሩ።',
-                onRetry: () =>
+              return ApiErrorView(
+								error: snap.error!,
+								onRetry: () =>
                     setState(() => _initFuture = _loadInitialData()),
               );
             }
